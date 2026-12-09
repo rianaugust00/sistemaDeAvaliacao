@@ -1,13 +1,18 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
+@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/playfair-display';
 
-@custom-variant dark (&:is(.dark *));
+/* O variant "dark:" do Tailwind passa a valer dentro do totem (tema escuro de marca),
+   em vez de depender da classe .dark. Assim os componentes shadcn que têm estilos
+   "dark:" ficam coerentes com o tema do totem. */
+@custom-variant dark (&:is([data-tema='totem'], [data-tema='totem'] *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  /* Playfair Display (serifada, elegante) nos títulos; Montserrat no texto corrido. */
+  --font-heading: 'Playfair Display Variable', Georgia, serif;
+  --font-sans: 'Montserrat Variable', system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,73 +53,96 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+/*
+ * TOKENS DE DESIGN
+ * ----------------
+ * "Token de design" é um valor visual com NOME (cor de fundo, cor de destaque, raio das
+ * bordas…) guardado numa variável CSS (--nome). Os componentes shadcn/Tailwind usam o
+ * nome (bg-primary, text-foreground), nunca a cor direta. Trocar a paleta inteira é
+ * só mudar os valores aqui; nenhum componente precisa ser reescrito.
+ *
+ * Há dois conjuntos de tokens, escolhidos pelo atributo data-tema no contêiner raiz de
+ * cada layout (data-tema="totem" ou data-tema="admin"). Paleta do site do motel:
+ * preto #0D0D0D/#1A1A1A, dourado #C9A24B, creme #F5F0E6, vinho #7B1E2B, vermelho #B11226.
+ * Razões de contraste (WCAG) calculadas estão no resumo da tarefa T-21b.
+ */
+
+/* ADMIN (padrão): tema CLARO creme. Para trabalho diário no computador, leitura longa de
+   tabelas e gráficos, texto escuro sobre creme cansa menos que texto claro sobre preto.
+   O menu lateral continua ESCURO (marca) e acomoda o logo, que tem fundo preto. */
+:root,
+[data-tema='admin'] {
+  --background: #f5f0e6;
+  --foreground: #1a1a1a;
+  --card: #fbf8f2;
+  --card-foreground: #1a1a1a;
+  --popover: #fbf8f2;
+  --popover-foreground: #1a1a1a;
+  /* Vinho como ação principal: texto creme sobre ele tem contraste ~9:1. */
+  --primary: #7b1e2b;
+  --primary-foreground: #f5f0e6;
+  --secondary: #e8dfcc;
+  --secondary-foreground: #1a1a1a;
+  --muted: #ebe4d4;
+  --muted-foreground: #5e5648;
+  --accent: #ead18d;
+  --accent-foreground: #1a1a1a;
+  --destructive: #b11226;
+  /* border é decorativa; input/ring são "componentes de interface" e exigem 3:1 (WCAG 1.4.11). */
+  --border: #d9cdb4;
+  --input: #8c7f60;
+  --ring: #8a6a1f;
+  --chart-1: #8a6a1f;
+  --chart-2: #b11226;
+  --chart-3: #7b1e2b;
+  --chart-4: #6b6354;
+  --chart-5: #c9a24b;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #171717;
+  --sidebar-foreground: #f5f0e6;
+  --sidebar-primary: #c9a24b;
+  --sidebar-primary-foreground: #0d0d0d;
+  --sidebar-accent: #2a2a2a;
+  --sidebar-accent-foreground: #efd58b;
+  --sidebar-border: #3a3226;
+  --sidebar-ring: #c9a24b;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* TOTEM: tema ESCURO, discreto e romântico, como o site do motel. Dourado como cor
+   principal, com texto quase preto sobre ele (8:1). Raio maior = toque mais amigável. */
+[data-tema='totem'] {
+  --background: #0d0d0d;
+  --foreground: #f5f0e6;
+  --card: #1a1a1a;
+  --card-foreground: #f5f0e6;
+  --popover: #1a1a1a;
+  --popover-foreground: #f5f0e6;
+  --primary: #c9a24b;
+  --primary-foreground: #0d0d0d;
+  --secondary: #262626;
+  --secondary-foreground: #f5f0e6;
+  --muted: #262626;
+  --muted-foreground: #b8b0a0;
+  --accent: #3a1218;
+  --accent-foreground: #efd58b;
+  --destructive: #e5566a;
+  --border: #3a3226;
+  --input: #8a7544;
+  --ring: #c9a24b;
+  --chart-1: #c9a24b;
+  --chart-2: #efd58b;
+  --chart-3: #d13043;
+  --chart-4: #7b1e2b;
+  --chart-5: #b8b0a0;
+  --radius: 0.875rem;
+  --sidebar: #171717;
+  --sidebar-foreground: #f5f0e6;
+  --sidebar-primary: #c9a24b;
+  --sidebar-primary-foreground: #0d0d0d;
+  --sidebar-accent: #2a2a2a;
+  --sidebar-accent-foreground: #efd58b;
+  --sidebar-border: #3a3226;
+  --sidebar-ring: #c9a24b;
 }
 
 @layer base {
@@ -126,5 +154,11 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Títulos em fonte serifada (--font-heading), como no site do motel. */
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
   }
 }
