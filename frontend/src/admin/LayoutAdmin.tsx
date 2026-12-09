@@ -13,9 +13,15 @@ const itensMenu = [
 
 export function LayoutAdmin() {
   return (
-    <div className="flex min-h-dvh">
-      <aside className="flex w-60 shrink-0 flex-col gap-1 border-r bg-sidebar p-4">
-        <p className="mb-4 text-lg font-semibold">Sistema de Avaliação</p>
+    // data-tema="admin": tokens de tema claro (creme) para a área de trabalho; só o
+    // menu lateral usa os tokens --sidebar*, que são escuros (identidade da marca).
+    <div data-tema="admin" className="flex min-h-dvh bg-background text-foreground">
+      <aside className="flex w-60 shrink-0 flex-col gap-1 border-r border-sidebar-border bg-sidebar p-4 text-sidebar-foreground">
+        <div className="mb-6 flex flex-col items-center gap-2 text-center">
+          <img src="/logo.webp" alt="" width={80} height={80} className="size-20 rounded-full" />
+          <p className="font-heading text-lg font-semibold text-sidebar-primary">Recanto Motel</p>
+          <p className="text-xs text-sidebar-foreground/70">Sistema de Avaliação</p>
+        </div>
         <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-1">
           {itensMenu.map((item) => (
             <NavLink
@@ -25,8 +31,8 @@ export function LayoutAdmin() {
               // NavLink informa se o link está ativo, para destacarmos o item atual.
               className={({ isActive }) =>
                 cn(
-                  'rounded-lg px-3 py-2 text-sm hover:bg-muted',
-                  isActive && 'bg-muted font-medium',
+                  'rounded-lg px-3 py-2 text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                  isActive && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
                 )
               }
             >
@@ -35,7 +41,11 @@ export function LayoutAdmin() {
           ))}
         </nav>
         {/* Logout real (e guarda de rotas) entram na T-30. */}
-        <Button variant="outline" disabled>
+        <Button
+          variant="outline"
+          disabled
+          className="border-sidebar-border bg-transparent text-sidebar-foreground"
+        >
           Sair
         </Button>
       </aside>
