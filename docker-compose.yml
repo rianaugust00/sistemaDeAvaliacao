@@ -1,0 +1,30 @@
+# Ambiente de DESENVOLVIMENTO.
+# Por enquanto só o banco; backend e frontend rodam direto na máquina
+# (./mvnw spring-boot:run e npm run dev). Produção terá docker-compose.prod.yml (T-52).
+#
+# Uso:  cp .env.example .env   &&   docker compose up -d postgres
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: avaliacao-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-avaliacao}
+      POSTGRES_USER: ${POSTGRES_USER:-avaliacao}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+      TZ: America/Sao_Paulo
+    ports:
+      # Exposto só em localhost: outras máquinas da rede não acessam o banco.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Volume nomeado: os dados sobrevivem a "docker compose down".
+      - postgres-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-dados:

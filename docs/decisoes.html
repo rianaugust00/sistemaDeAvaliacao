@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de Avaliação — Decisões do Projeto</title>
+<style>
+  :root {
+    --text: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --bg: #ffffff;
+    --bg-soft: #f6f8fa;
+    --accent: #0969da;
+    --ok: #1a7f37;
+    --warn: #9a6700;
+    --pending: #8250df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #e6edf3;
+      --muted: #9198a1;
+      --border: #3d444d;
+      --bg: #0d1117;
+      --bg-soft: #151b23;
+      --accent: #4493f8;
+      --ok: #3fb950;
+      --warn: #d29922;
+      --pending: #ab7df8;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 760px);
+    gap: 56px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  nav {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 14px;
+  }
+  nav .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  nav ol { list-style: none; margin: 0; padding: 0; }
+  nav li { margin: 2px 0; }
+  nav a {
+    display: block;
+    padding: 4px 10px;
+    border-left: 2px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav a:hover { color: var(--text); border-left-color: var(--accent); }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 24px; padding-top: 24px; }
+    nav { position: static; }
+  }
+
+  header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 8px; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; }
+  .meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  h2 {
+    font-size: 21px;
+    margin: 48px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 24px;
+  }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol.content { margin: 0 0 14px; padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  pre {
+    font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 0 0 16px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .pending { color: var(--pending); }
+
+  .note {
+    border-left: 3px solid var(--warn);
+    background: var(--bg-soft);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 0 0 16px;
+  }
+  .note strong:first-child { color: var(--warn); }
+  footer { margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <nav aria-label="Sumário">
+    <div class="label">Sumário</div>
+    <ol>
+      <li><a href="#visao">1. Visão geral</a></li>
+      <li><a href="#escopo">2. Escopo</a></li>
+      <li><a href="#perfis">3. Perfis de acesso</a></li>
+      <li><a href="#decisoes">4. Decisões</a></li>
+      <li><a href="#questionario">5. Questionário</a></li>
+      <li><a href="#metricas">6. Métricas do painel</a></li>
+      <li><a href="#stack">7. Stack tecnológica</a></li>
+      <li><a href="#arquitetura">8. Arquitetura</a></li>
+      <li><a href="#hardware">9. Hardware</a></li>
+      <li><a href="#pendencias">10. Pendências</a></li>
+      <li><a href="#processo">11. Processo de desenvolvimento</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header>
+      <h1>Sistema de Avaliação — Decisões do Projeto</h1>
+      <div class="meta">
+        <span>Status: <span class="badge ok">Alinhamento concluído</span></span>
+        <span>Atualizado em 09/12/2026</span>
+        <span>Versão 0.5</span>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <h2 id="visao">1. Visão geral</h2>
+    <p>
+      Sistema web para digitalizar a pesquisa de satisfação de um motel, que hoje é aplicada em
+      papel e caneta. O hóspede responde pelo <strong>tablet fixado na parede do quarto</strong> ou
+      por um <strong>QR code</strong>, e a gestão do motel analisa os resultados em um
+      <strong>painel administrativo</strong> acessado pelo computador.
+    </p>
+    <p>
+      O projeto nasce focado na avaliação, mas a estrutura é pensada para receber, no futuro,
+      o cardápio com pedidos no quarto e a automação de iluminação e ar-condicionado.
+    </p>
+
+    <!-- 2 -->
+    <h2 id="escopo">2. Escopo</h2>
+    <h3>Fase 1 — MVP (avaliação)</h3>
+    <ul>
+      <li>Questionário digital baseado no modelo em papel usado atualmente.</li>
+      <li>Resposta pelo tablet do quarto ou por QR code.</li>
+      <li>Editor de questionário no admin (criar, editar e ordenar perguntas).</li>
+      <li>Sistema de recompensa configurável pelo motel.</li>
+      <li>Painel do admin com análise dos dados coletados.</li>
+      <li>Cadastro de quartos e geração de QR code por quarto.</li>
+    </ul>
+    <h3>Futuro (fora do MVP)</h3>
+    <ul>
+      <li>Cardápio de comidas e bebidas com pedido lançado na conta do quarto.</li>
+      <li>Integração com iluminação e ar-condicionado.</li>
+      <li>Controle por estadia (validação de respostas) — ver <a href="#pendencias">Pendências</a>.</li>
+    </ul>
+
+    <!-- 3 -->
+    <h2 id="perfis">3. Perfis de acesso</h2>
+    <table>
+      <thead><tr><th>Perfil</th><th>Dispositivo</th><th>O que faz</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Hóspede</td>
+          <td>Tablet do quarto ou celular (QR code)</td>
+          <td>Responde ao questionário e recebe a recompensa, quando houver. Não faz login.</td>
+        </tr>
+        <tr>
+          <td>Admin (motel)</td>
+          <td>Computador</td>
+          <td>Ambiente separado, com login. Analisa os dados, edita o questionário, configura a recompensa e gerencia os quartos.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 4 -->
+    <h2 id="decisoes">4. Decisões</h2>
+    <table>
+      <thead><tr><th>Tema</th><th>Decisão</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Plataforma</td>
+          <td>Sistema web: admin no computador e hóspede no tablet ou via QR code.</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Recompensa</td>
+          <td>Configurável pelo motel: sem recompensa, cupom ou sorteio. A escolha fica a critério do motel.</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Privacidade</td>
+          <td>Os campos de identificação seguem o modelo de questionário que o motel já aplica.</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Questionário</td>
+          <td>Editável pelo admin.</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Unidades</td>
+          <td>Apenas uma unidade (sem suporte a várias).</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Hospedagem</td>
+          <td>Nuvem. O provedor será escolhido na fase de documentação técnica.</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Tablets</td>
+          <td>Serão comprados.</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Código didático</td>
+          <td>Código com comentários explicativos e resumo do que foi feito ao final de cada fase.</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Controle por estadia</td>
+          <td>Como evitar respostas repetidas ou feitas de fora do quarto.</td>
+          <td><span class="badge pending">Adiado</span></td>
+        </tr>
+        <tr>
+          <td>Questionário</td>
+          <td>Modelo em papel mapeado, com ajustes confirmados (seção 5).</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+        <tr>
+          <td>Métricas do painel</td>
+          <td>Todos os 10 indicadores da seção 6 entram no MVP.</td>
+          <td><span class="badge ok">Definido</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Atenção — sorteio:</strong> no Brasil, sorteios promocionais exigem autorização prévia
+      da Secretaria de Prêmios e Apostas do Ministério da Fazenda (Lei 5.768/71). Se o motel ativar
+      essa modalidade, a responsabilidade pela autorização é dele. O painel exibirá um aviso ao
+      selecionar essa opção.
+    </div>
+
+    <!-- 5 -->
+    <h2 id="questionario">5. Questionário</h2>
+    <p>
+      Mapeamento do modelo em papel usado hoje. Cada pergunta recebe um <strong>tipo</strong>, o que
+      permite ao admin editar o questionário sem mudar o código.
+    </p>
+
+    <h3>Campos automáticos (preenchidos pelo sistema)</h3>
+    <ul>
+      <li><strong>Número do quarto</strong> — vem do tablet ou do QR code do quarto.</li>
+      <li><strong>Data e hora</strong> — registradas no envio da resposta.</li>
+    </ul>
+
+    <h3>Bloco 1 — Avaliação dos serviços</h3>
+    <p>Opções: <strong>Excelente · Bom · Indiferente · Ruim · Péssimo</strong> (tipo <code>ESCALA_5</code>, convertida em nota de 5 a 1 para cálculos).<br>Itens marcados com * também têm a opção <strong>“Não utilizei”</strong>, que não entra no cálculo da nota.</p>
+    <table>
+      <thead><tr><th>#</th><th>Item avaliado</th><th>Tipo</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Atendimento</td><td><code>ESCALA_5</code></td></tr>
+        <tr><td>2</td><td>Limpeza</td><td><code>ESCALA_5</code></td></tr>
+        <tr><td>3</td><td>Instalações</td><td><code>ESCALA_5</code></td></tr>
+        <tr><td>4</td><td>Ar-condicionado</td><td><code>ESCALA_5</code></td></tr>
+        <tr><td>5</td><td>TV *</td><td><code>ESCALA_5</code></td></tr>
+        <tr><td>6</td><td>Hidro *</td><td><code>ESCALA_5</code></td></tr>
+        <tr><td>7</td><td>Refeições *</td><td><code>ESCALA_5</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Bloco 2 — Perfil do cliente</h3>
+    <p><em>“Além disso, gostaríamos de conhecer um pouco mais sobre você.”</em></p>
+    <table>
+      <thead><tr><th>#</th><th>Pergunta</th><th>Opções</th><th>Tipo</th></tr></thead>
+      <tbody>
+        <tr><td>8</td><td>Com que frequência você vai a motéis?</td><td>Primeira vez · Algumas vezes por ano · 1–3x por mês · 1x por semana ou mais</td><td><code>ESCOLHA_UNICA</code></td></tr>
+        <tr><td>9</td><td>Frequenta sempre o Recanto Motel?</td><td>Sim · Não · Outros motéis — quais? (campo aberto)</td><td><code>ESCOLHA_COM_OUTRO</code></td></tr>
+        <tr><td>10</td><td>Faixa etária — parceiro(a) 1</td><td>18–24 · 25–30 · 31–40 · 41–60 · 61+</td><td><code>ESCOLHA_UNICA</code></td></tr>
+        <tr><td>11</td><td>Faixa etária — parceiro(a) 2</td><td>18–24 · 25–30 · 31–40 · 41–60 · 61+</td><td><code>ESCOLHA_UNICA</code></td></tr>
+        <tr><td>12</td><td>Tipo de relacionamento</td><td>Namorados · Noivos · Casados · Amantes · Solteiros</td><td><code>ESCOLHA_UNICA</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Bloco 3 — Recomendação e sugestões</h3>
+    <table>
+      <thead><tr><th>#</th><th>Pergunta</th><th>Tipo</th></tr></thead>
+      <tbody>
+        <tr><td>13</td><td>De 0 a 10, quanto você recomendaria o motel a um amigo?</td><td><code>NPS</code></td></tr>
+        <tr><td>14</td><td>Sugestões</td><td><code>TEXTO_LIVRE</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Bloco 4 — Identificação (opcional)</h3>
+    <p>Campos opcionais. Só são gravados se o hóspede marcar a caixa de consentimento (LGPD), que informa a finalidade do uso dos dados.</p>
+    <table>
+      <thead><tr><th>#</th><th>Campo</th><th>Tipo</th></tr></thead>
+      <tbody>
+        <tr><td>15</td><td>Nome</td><td><code>NOME</code></td></tr>
+        <tr><td>16</td><td>E-mail</td><td><code>EMAIL</code></td></tr>
+        <tr><td>17</td><td>Consentimento de uso dos dados</td><td><code>CONSENTIMENTO</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tipos de pergunta suportados</h3>
+    <table>
+      <thead><tr><th>Tipo</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td><code>ESCALA_5</code></td><td>Excelente a Péssimo (nota 5 a 1), com opção “Não utilizei” configurável por pergunta.</td></tr>
+        <tr><td><code>ESCOLHA_UNICA</code></td><td>Uma opção dentre uma lista configurável.</td></tr>
+        <tr><td><code>ESCOLHA_COM_OUTRO</code></td><td>Escolha única com uma opção que abre um campo de texto.</td></tr>
+        <tr><td><code>NPS</code></td><td>Escala de 0 a 10.</td></tr>
+        <tr><td><code>TEXTO_LIVRE</code></td><td>Resposta aberta.</td></tr>
+        <tr><td><code>NOME</code> / <code>EMAIL</code></td><td>Identificação opcional, com validação de formato.</td></tr>
+        <tr><td><code>CONSENTIMENTO</code></td><td>Caixa de aceite (LGPD) que libera o envio dos dados pessoais.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Versionamento:</strong> como o questionário é editável, cada alteração gera uma nova
+      versão. Respostas antigas continuam ligadas à versão em que foram dadas, para que os
+      relatórios históricos não fiquem inconsistentes.
+    </div>
+
+    <h3>Ajustes confirmados em relação ao papel</h3>
+    <ul>
+      <li><strong>“1X VEZ”</strong> passa a ser <strong>“Primeira vez”</strong>.</li>
+      <li><strong>“Não utilizei”</strong> incluído em TV, Hidro e Refeições.</li>
+      <li><strong>Nome e e-mail</strong> opcionais, com caixa de consentimento (LGPD).</li>
+      <li><strong>Frequência</strong> reorganizada em faixas sem lacunas: Primeira vez · Algumas vezes por ano ·
+        1–3x por mês · 1x por semana ou mais.</li>
+    </ul>
+
+    <!-- 6 -->
+    <h2 id="metricas">6. Métricas do painel <span class="badge ok">Definido</span></h2>
+    <p>Indicadores definidos a partir do questionário. <strong>Todos entram no MVP.</strong></p>
+    <table>
+      <thead><tr><th>Indicador</th><th>O que mostra</th><th>Origem</th></tr></thead>
+      <tbody>
+        <tr><td>NPS</td><td>% promotores (9–10) − % detratores (0–6), com evolução mensal.</td><td>Pergunta 13</td></tr>
+        <tr><td>Satisfação por item</td><td>Nota média (1–5) e % de Excelente + Bom para cada serviço; ranking do pior ao melhor.</td><td>Bloco 1</td></tr>
+        <tr><td>Mapa por quarto</td><td>Grade quarto × item avaliado, destacando onde estão os problemas (ex.: ar ruim no quarto 12).</td><td>Bloco 1 + quarto</td></tr>
+        <tr><td>Tendência no tempo</td><td>Notas por dia, semana e mês; comparação entre dias da semana e turnos.</td><td>Data/hora</td></tr>
+        <tr><td>Perfil do público</td><td>Distribuição de frequência, faixa etária e tipo de relacionamento.</td><td>Bloco 2</td></tr>
+        <tr><td>Fidelidade e concorrência</td><td>% de clientes fiéis e lista dos motéis concorrentes mais citados.</td><td>Pergunta 9</td></tr>
+        <tr><td>Satisfação por perfil</td><td>NPS e notas cruzados com o perfil (ex.: casados × namorados).</td><td>Blocos 1–3</td></tr>
+        <tr><td>Sugestões e alertas</td><td>Lista de sugestões com filtro; destaque para avaliações com “Ruim/Péssimo” ou NPS ≤ 6.</td><td>Pergunta 14</td></tr>
+        <tr><td>Volume de respostas</td><td>Total de avaliações por período e por quarto.</td><td>Todas</td></tr>
+        <tr><td>Exportação</td><td>Download dos dados filtrados em Excel e PDF.</td><td>Todas</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 7 -->
+    <h2 id="stack">7. Stack tecnológica</h2>
+    <p>Escolhida com base no objetivo de aprender Java, Spring Boot e TypeScript.</p>
+    <table>
+      <thead><tr><th>Camada</th><th>Tecnologia</th><th>Motivo</th></tr></thead>
+      <tbody>
+        <tr><td>Backend</td><td>Java 25 (LTS) + Spring Boot 4 + Spring Modulith</td><td>Objetivo de aprendizado; versões atuais com suporte; Modulith garante as fronteiras entre módulos.</td></tr>
+        <tr><td>Frontend</td><td>React 19 + TypeScript (Vite), Tailwind + shadcn/ui</td><td>Um projeto com duas áreas: Totem (hóspede) e Admin.</td></tr>
+        <tr><td>Banco de dados</td><td>PostgreSQL 17</td><td>Relacional e robusto para relatórios.</td></tr>
+        <tr><td>Migrações</td><td>Flyway</td><td>Versionamento do esquema do banco.</td></tr>
+        <tr><td>Segurança</td><td>Spring Security + JWT em cookie HttpOnly</td><td>Login apenas no admin; o token não fica acessível ao JavaScript.</td></tr>
+        <tr><td>Gráficos</td><td>Recharts</td><td>Painel de análise do admin.</td></tr>
+        <tr><td>Infraestrutura</td><td>Docker Compose + Caddy (HTTPS)</td><td>Ambiente local idêntico e deploy simples na nuvem.</td></tr>
+        <tr><td>Tablet</td><td>PWA + app de quiosque</td><td>Trava o tablet na tela do sistema (ex.: Fully Kiosk Browser).</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 8 -->
+    <h2 id="arquitetura">8. Arquitetura</h2>
+    <p>
+      <strong>Monólito modular:</strong> uma única aplicação, dividida em módulos independentes.
+      É simples de aprender e de publicar, e os recursos futuros entram como novos módulos sem
+      reescrever os existentes.
+    </p>
+<pre>backend/
+ ├─ questionario    modelos de pesquisa configuráveis (perguntas, tipos, ordem)
+ ├─ avaliacao       respostas dos hóspedes
+ ├─ quarto          quartos, tablets e QR codes
+ ├─ recompensa      modalidade configurável (nenhuma, cupom, sorteio)
+ ├─ admin           autenticação, painel e relatórios
+ ├─ (futuro) cardapio / pedido
+ └─ (futuro) automacao   iluminação e ar-condicionado
+
+frontend/
+ ├─ totem           interface do hóspede (tablet e QR code)
+ └─ admin           painel de gestão (computador)</pre>
+
+    <!-- 9 -->
+    <h2 id="hardware">9. Hardware</h2>
+    <p>Recomendações para a compra dos tablets:</p>
+    <ul>
+      <li><strong>Android, 10 polegadas ou mais</strong> — bom custo e compatível com apps de quiosque.</li>
+      <li><strong>Limitador de carga da bateria</strong> — o tablet ficará ligado na tomada 24h; sem
+        esse recurso a bateria pode inchar com o tempo (ex.: opção “proteger bateria” dos Samsung
+        Galaxy Tab A9+ em diante).</li>
+      <li><strong>Suporte de parede com trava</strong> e cabo de energia embutido.</li>
+      <li><strong>Wi-Fi estável nos quartos</strong> — com o sistema na nuvem, o tablet depende de internet.</li>
+    </ul>
+
+    <!-- 10 -->
+    <h2 id="pendencias">10. Pendências</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Descrição</th><th>Responsável</th></tr></thead>
+      <tbody>
+        <tr><td>Controle por estadia</td><td>Definir como validar que cada resposta vem de uma estadia real (token por estadia, integração com o sistema de gestão do motel).</td><td>Futuro</td></tr>
+        <tr><td>Provedor de nuvem</td><td>Recomendação: VPS no Brasil com Docker (ver <code>docs/infra.md</code>). Falta confirmar e contratar, junto com o domínio.</td><td>Rian</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 11 -->
+    <h2 id="processo">11. Processo de desenvolvimento</h2>
+    <ol class="content">
+      <li><strong>Alinhamento</strong> — decisões de produto fechadas. <span class="badge ok">Concluído</span></li>
+      <li><strong>Documentação técnica</strong> — <code>CLAUDE.md</code>, modelo de dados, contratos da API, infraestrutura, roadmap e guia de agentes (<code>AGENTS.md</code> e <code>docs/*.md</code>). <span class="badge ok">Concluído</span></li>
+      <li><strong>Revisão e aprovação</strong> da documentação. <span class="badge warn">Atual</span></li>
+      <li><strong>Desenvolvimento orquestrado</strong> — um orquestrador distribui tarefas para agentes
+        de backend, frontend e testes/revisão, cada um em um <em>git worktree</em> isolado.</li>
+    </ol>
+
+    <footer>Documento de leitura. Atualizado conforme as decisões forem tomadas.</footer>
+  </main>
+</div>
+</body>
+</html>
