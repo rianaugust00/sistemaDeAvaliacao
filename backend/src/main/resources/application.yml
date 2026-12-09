@@ -1,0 +1,77 @@
+# Configuração da aplicação.
+# Conceito — ${VARIAVEL:padrao}: lê a variável de ambiente; se não existir, usa o padrão.
+# Assim o mesmo arquivo serve para dev e produção sem colocar senhas no código.
+
+spring:
+  application:
+    name: sistema-avaliacao
+  config:
+    # Lê o arquivo .env da raiz do repositório (se existir) para não precisar exportar
+    # as variáveis no terminal. "optional:" = não falha se o arquivo não existir.
+    import: optional:file:../.env[.properties]
+  profiles:
+    # Sem perfil informado, roda como "dev". Em produção: SPRING_PROFILES_ACTIVE=prod
+    default: dev
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/avaliacao}
+    username: ${DB_USUARIO:avaliacao}
+    password: ${DB_SENHA:}
+
+  jpa:
+    # O esquema do banco é responsabilidade do Flyway. O Hibernate só CONFERE se as
+    # entidades batem com as tabelas e falha no startup se não baterem.
+    hibernate:
+      ddl-auto: validate
+    # Desliga o "Open Session in View": consultas ao banco só dentro dos serviços,
+    # nunca durante a montagem do JSON (evita consultas escondidas e lentas).
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    locations: classpath:db/migration
+
+  # Datas no JSON: o Jackson 3 (usado pelo Spring Boot 4) já escreve datas em ISO-8601
+  # (ex.: 2026-12-09T22:15:00Z) por padrão, como exige docs/api.md. Nada a configurar.
+
+server:
+  # Mensagens de erro padrão sem detalhes internos
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+# Documentação OpenAPI: desligada por padrão, ligada no perfil dev.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+---
+# ===== Perfil dev =====
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    br.com.sistemaavaliacao: DEBUG
