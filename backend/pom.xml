@@ -74,6 +74,12 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
         <dependency>
+            <!-- Resource Server: valida o JWT da sessão do admin (assinatura e validade)
+                 e traz o Nimbus, usado também para GERAR o token no login -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
             <!-- Actuator: expõe /actuator/health para monitoramento -->
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>

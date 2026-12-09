@@ -40,6 +40,11 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.NOT_FOUND, "Não encontrado", ex.getMessage());
     }
 
+    @ExceptionHandler(NaoAutenticadoException.class)
+    ProblemDetail tratarNaoAutenticado(NaoAutenticadoException ex) {
+        return problema(HttpStatus.UNAUTHORIZED, "Não autenticado", ex.getMessage());
+    }
+
     @ExceptionHandler(ConflitoException.class)
     ProblemDetail tratarConflito(ConflitoException ex) {
         return problema(HttpStatus.CONFLICT, "Conflito", ex.getMessage());

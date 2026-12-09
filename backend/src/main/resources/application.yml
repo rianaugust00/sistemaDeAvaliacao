@@ -52,6 +52,18 @@ management:
     health:
       show-details: never
 
+# Configurações próprias do sistema (lidas por classes @ConfigurationProperties)
+app:
+  seguranca:
+    # Sem valor padrão de propósito: fora do perfil dev, a aplicação não sobe sem JWT_SEGREDO.
+    jwt-segredo: ${JWT_SEGREDO:}
+    jwt-expiracao: ${JWT_EXPIRACAO_HORAS:12}h
+    cookie-seguro: true
+    cors-origens: ${CORS_ORIGENS:}
+  admin-inicial:
+    email: ${ADMIN_EMAIL:}
+    senha: ${ADMIN_SENHA:}
+
 # Documentação OpenAPI: desligada por padrão, ligada no perfil dev.
 springdoc:
   api-docs:
@@ -65,6 +77,13 @@ spring:
   config:
     activate:
       on-profile: dev
+
+app:
+  seguranca:
+    # Segredo padrão SÓ para desenvolvimento local. Produção usa o perfil "prod" e exige JWT_SEGREDO.
+    jwt-segredo: ${JWT_SEGREDO:segredo-apenas-para-desenvolvimento-local-nao-usar-em-producao}
+    # Em dev o site roda em http://localhost, sem HTTPS.
+    cookie-seguro: false
 
 springdoc:
   api-docs:
