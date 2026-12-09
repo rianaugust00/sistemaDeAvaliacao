@@ -27,6 +27,7 @@
         <!-- Versões que o parent do Spring Boot não gerencia: fixadas aqui. -->
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <springdoc.version>3.2.1</springdoc.version>
+        <zxing.version>3.5.4</zxing.version>
     </properties>
 
     <dependencies>
@@ -45,6 +46,13 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>${springdoc.version}</version>
+        </dependency>
+
+        <dependency>
+            <!-- ZXing: gera a imagem do QR code de cada quarto -->
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>${zxing.version}</version>
         </dependency>
 
         <!-- ===== Banco de dados ===== -->

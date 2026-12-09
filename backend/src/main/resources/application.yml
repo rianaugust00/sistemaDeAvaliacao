@@ -60,6 +60,8 @@ app:
     jwt-expiracao: ${JWT_EXPIRACAO_HORAS:12}h
     cookie-seguro: true
     cors-origens: ${CORS_ORIGENS:}
+  # Endereço público do frontend: usado nas URLs do tablet (/t/{token}) e do QR code (/q/{token})
+  url-publica: ${APP_URL_PUBLICA:http://localhost:5173}
   admin-inicial:
     email: ${ADMIN_EMAIL:}
     senha: ${ADMIN_SENHA:}
