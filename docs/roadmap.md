@@ -10,7 +10,7 @@ Mantido pelo orquestrador. Estados: Pendente · Em andamento · Em revisão · C
 
 | Fase | Tarefas | Status |
 |---|---|---|
-| F0 | T-01 a T-04 | T-01 em revisão |
+| F0 | T-01 a T-04 | T-01 e T-02 em revisão (aguardando Docker para validar) · T-03 em andamento (T3) |
 | F1 | T-10 a T-17 | Pendente |
 | F2 | T-20 a T-23 | Pendente |
 | F3 | T-30 a T-35 | Pendente |
