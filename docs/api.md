@@ -115,6 +115,9 @@ Retorna o quarto e a versão publicada do questionário.
 
 `Usuario`: `{ "id", "nome", "email", "papel": "ADMIN" | "GERENTE" }`
 
+O cookie `sessao` tem `HttpOnly`, `SameSite=Strict` e `Path=/api/admin` (o totem nunca o recebe); em produção também `Secure`. O login e o logout ignoram um cookie vencido.
+Em desenvolvimento, o frontend chama a API pelo **proxy do Vite** (`/api` → `http://localhost:8080`), ficando na mesma origem; assim não é preciso CORS.
+
 Todas as rotas abaixo exigem o cookie. Requisições que alteram dados exigem o header `X-Requested-With: XMLHttpRequest` (proteção simples contra CSRF junto com `SameSite=Strict`).
 
 ---

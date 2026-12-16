@@ -47,6 +47,7 @@ flowchart TD
     avaliacao --> questionario
     avaliacao --> quarto
     avaliacao --> recompensa
+    questionario --> quarto
     painel --> avaliacao
     painel --> questionario
     painel --> quarto
